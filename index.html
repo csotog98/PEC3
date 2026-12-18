@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>PEC3 - Carlos Soto Gallego</title>
+</head>
+<body>
+    <h1>PEC3 - Cancelaciones por origen en reservas hoteleras</h1>
+    <p><strong>Estudiante:</strong> Carlos Soto Gallego</p>
+    <p><strong>Big Idea:</strong> El origen del huesped marca diferencias en la tasa de cancelacion, pero su magnitud cambia al cruzarla con el tipo de hotel y la antelacion de la reserva.</p>
+    <p><strong>Nota de metodo:</strong> Datos filtrados siguiendo los criterios de limpieza de hotel_bookings.R (exclusiones de adr fuera de rango, estancias vacias y revision de nulos en country).</p>
+
+    <h2>Indice de graficos</h2>
+    <ul>
+        <li><a href="cancelaciones_local_vs_int.html">1. Local (PRT) vs. Internacional</a> - Comparativa proporcional inicial.</li>
+        <li><a href="cancelaciones_top_paises.html">2. Paises con mayor volumen</a> - Paises con al menos 1.000 reservas ordenados por cancelacion.</li>
+        <li><a href="cancelaciones_hotel_origen.html">3. Tipo de hotel y origen</a> - Contraste entre City Hotel y Resort Hotel.</li>
+        <li><a href="cancelaciones_lead_time.html">4. Antelacion (lead_time) y origen</a> - Evolucion por tramos de dias.</li>
+    </ul>
+
+    <h2>Limitaciones principales</h2>
+    <ul>
+        <li>Los registros sin pais valido quedan fuera de los cruces geograficos directos.</li>
+        <li>El origen no explica por si solo la cancelacion sin revisar canal, tarifa y antelacion.</li>
+    </ul>
+</body>
+</html>
