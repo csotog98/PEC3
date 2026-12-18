@@ -161,4 +161,78 @@ fig4.update_traces(
 )
 fig4.write_html("cancelaciones_lead_time.html", config={"displayModeBar": False})
 
-print("Graficos HTML generados correctamente")
+
+# Grafico 5
+seg_counts = df["market_segment"].value_counts()
+top_segments = seg_counts[seg_counts >= 1000].index
+g5_data = (
+    df[df["market_segment"].isin(top_segments)]
+    .groupby(["market_segment", "hotel"])
+    .agg(reservas=("is_canceled", "count"), tasa_cancelacion=("is_canceled", "mean"))
+    .reset_index()
+)
+g5_data["tasa_pct"] = g5_data["tasa_cancelacion"] * 100
+orden_seg = (
+    g5_data.groupby("market_segment")["tasa_pct"]
+    .mean()
+    .sort_values(ascending=True)
+    .index.tolist()
+)
+
+fig5 = px.bar(
+    g5_data,
+    x="tasa_pct",
+    y="market_segment",
+    color="hotel",
+    barmode="group",
+    orientation="h",
+    category_orders={"market_segment": orden_seg},
+    text=g5_data["tasa_pct"].round(1).astype(str) + "%",
+    custom_data=["market_segment", "hotel", "tasa_pct", "reservas"],
+    color_discrete_map={"City Hotel": "#e45756", "Resort Hotel": "#2ca09c"},
+    title="Cancelacion por segmento de mercado (al menos 1.000 reservas)",
+    labels={"market_segment": "Segmento", "tasa_pct": "Cancelacion (%)", "hotel": "Hotel"},
+)
+fig5.update_layout(template="plotly_white", xaxis_range=[0, 100])
+fig5.update_traces(
+    textposition="outside",
+    hovertemplate=(
+        "Segmento: %{customdata[0]}<br>"
+        "Hotel: %{customdata[1]}<br>"
+        "Cancelacion: %{customdata[2]:.1f}%<br>"
+        "Reservas: %{customdata[3]:,}<extra></extra>"
+    ),
+)
+fig5.write_html("cancelaciones_segmento.html", config={"displayModeBar": False})
+
+
+# Grafico 6
+g6_data = df[["hotel", "cancelada_txt", "lead_time"]].dropna().copy()
+g6_stats = (
+    g6_data.groupby(["hotel", "cancelada_txt"])["lead_time"]
+    .agg(reservas="count", mediana="median")
+    .reset_index()
+)
+g6_data = g6_data.merge(g6_stats, on=["hotel", "cancelada_txt"], how="left")
+
+fig6 = px.box(
+    g6_data,
+    x="cancelada_txt",
+    y="lead_time",
+    color="hotel",
+    points=False,
+    custom_data=["hotel", "cancelada_txt", "mediana", "reservas"],
+    color_discrete_map={"City Hotel": "#e45756", "Resort Hotel": "#2ca09c"},
+    title="Antelacion de reserva (lead_time) segun cancelacion",
+    labels={"cancelada_txt": "Estado de la reserva", "lead_time": "Dias de antelacion", "hotel": "Hotel"},
+)
+fig6.update_layout(template="plotly_white", yaxis_range=[0, 420])
+fig6.update_traces(
+    hovertemplate=(
+        "Hotel: %{customdata[0]}<br>"
+        "Estado: %{customdata[1]}<br>"
+        "Mediana: %{customdata[2]:.0f} dias<br>"
+        "Reservas: %{customdata[3]:,}<extra></extra>"
+    ),
+)
+fig6.write_html("boxplot_lead_time.html", config={"displayModeBar": False})
